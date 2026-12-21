@@ -146,7 +146,26 @@ final class Timers {
     }
 
     static int heatsinkSecs(SharedPreferences p, int id) {
-        return p.getInt(secsKey(id), Prefs.DEFAULT_COOLDOWN_SECS);
+        return p.contains(secsKey(id)) ? p.getInt(secsKey(id), 0)
+                : Prefs.heatsinkCooldown(mods(p, id), Prefs.baseCooldown(p, friendly(p, id)));
+    }
+
+    /**
+     * Saves the game's cooldowns without heat sinks and brings the Hacking Speed Timers in line
+     * with them. Timers with a cooldown typed in by hand keep it, and so does timer exceptId,
+     * whose setup page saves its own.
+     */
+    static void setBaseCooldowns(SharedPreferences p, int ownSecs, int otherSecs, int exceptId) {
+        SharedPreferences.Editor e = p.edit()
+                .putInt(Prefs.OWN_COOLDOWN, ownSecs).putInt(Prefs.OTHER_COOLDOWN, otherSecs);
+        for (Timer t : load(p)) {
+            if (!HEATSINK.equals(t.type) || t.id == exceptId) continue;
+            int[] mods = mods(p, t.id);
+            boolean own = friendly(p, t.id);
+            if (heatsinkSecs(p, t.id) != Prefs.heatsinkCooldown(mods, Prefs.baseCooldown(p, own))) continue;
+            e.putInt(secsKey(t.id), Prefs.heatsinkCooldown(mods, own ? ownSecs : otherSecs));
+        }
+        e.apply();
     }
 
     static boolean friendly(SharedPreferences p, int id) {

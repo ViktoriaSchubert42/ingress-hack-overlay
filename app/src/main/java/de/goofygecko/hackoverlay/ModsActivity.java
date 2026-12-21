@@ -8,7 +8,9 @@ import android.graphics.drawable.BitmapDrawable;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
+import android.text.Editable;
 import android.text.InputType;
+import android.text.TextWatcher;
 import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.View;
@@ -46,6 +48,10 @@ public class ModsActivity extends Activity {
     private final FrameLayout[] slots = new FrameLayout[Prefs.MOD_SLOTS];
     private TextView result;
     private EditText valueInput;
+    // Heat sink only: the game's cooldowns without heat sinks, as typed on this page.
+    private int ownSecs, otherSecs;
+    private EditText ownInput, otherInput;
+    private RadioButton ownPortal, otherPortal;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -75,8 +81,7 @@ public class ModsActivity extends Activity {
         TextView help = new TextView(this);
         if (heatsink) {
             help.setText("Choose whose portal it is, then tap a mod slot to choose the heat sink installed in it. "
-                    + "The cooldown is " + Prefs.FRIENDLY_COOLDOWN_SECS + " seconds on a portal of your own faction and "
-                    + Prefs.DEFAULT_COOLDOWN_SECS + " seconds otherwise. The rarest heat sink takes off its full "
+                    + "The rarest heat sink takes off its full "
                     + "percentage, every other heat sink half of its percentage:\n"
                     + "• Common −20 % (−10 % as additional mod)\n"
                     + "• Rare −50 % (−25 % as additional mod)\n"
@@ -95,16 +100,16 @@ public class ModsActivity extends Activity {
         col.addView(help);
 
         if (heatsink) {
+            addBaseCooldowns(col);
             col.addView(label("Portal"));
             RadioGroup owner = new RadioGroup(this);
-            RadioButton own = new RadioButton(this);
-            own.setId(1);
-            own.setText("Portal of own faction (" + Prefs.FRIENDLY_COOLDOWN_SECS + " s)");
-            owner.addView(own);
-            RadioButton other = new RadioButton(this);
-            other.setId(2);
-            other.setText("Portal neutral or enemy faction (" + Prefs.DEFAULT_COOLDOWN_SECS + " s)");
-            owner.addView(other);
+            ownPortal = new RadioButton(this);
+            ownPortal.setId(1);
+            owner.addView(ownPortal);
+            otherPortal = new RadioButton(this);
+            otherPortal.setId(2);
+            owner.addView(otherPortal);
+            showPortalTimes();
             owner.check(Timers.friendly(prefs, id) ? 1 : 2);
             owner.setOnCheckedChangeListener((g, checked) -> {
                 prefs.edit().putBoolean(Timers.friendlyKey(id), checked == 1).apply();
@@ -142,7 +147,7 @@ public class ModsActivity extends Activity {
         });
         col.addView(clear);
 
-        col.addView(label((heatsink ? "Cooldown in seconds (0–" : "Countdown start value (0–") + max
+        col.addView(label((heatsink ? "Cooldown of this timer in seconds (0–" : "Countdown start value (0–") + max
                 + "). Filled in from the " + (heatsink ? "portal and mods" : "mods") + "; you can also type a number."));
         valueInput = new EditText(this);
         valueInput.setInputType(InputType.TYPE_CLASS_NUMBER);
@@ -154,6 +159,7 @@ public class ModsActivity extends Activity {
         Button save = new Button(this);
         save.setText("Save");
         save.setOnClickListener(v -> {
+            if (heatsink && !checkBaseInputs()) return;
             saveValue();
             Toast.makeText(this, "Saved", Toast.LENGTH_SHORT).show();
             finish();
@@ -171,6 +177,92 @@ public class ModsActivity extends Activity {
     protected void onPause() {
         super.onPause();
         if (valueInput != null) saveValue();
+    }
+
+    /** The two fields for the game's cooldowns without heat sinks, shared by all Hacking Speed Timers. */
+    private void addBaseCooldowns(LinearLayout col) {
+        ownSecs = Prefs.baseCooldown(prefs, true);
+        otherSecs = Prefs.baseCooldown(prefs, false);
+
+        col.addView(label("Hacking cooldown without heat sinks"));
+        TextView help = new TextView(this);
+        help.setText("Ingress sometimes changes these times. Type minutes and seconds (5:00) or only seconds (300). "
+                + "They apply to all your Hacking Speed Timers.");
+        help.setPadding(0, dp(4), 0, dp(4));
+        col.addView(help);
+        ownInput = baseInput(col, "Own faction portal", true);
+        otherInput = baseInput(col, "Neutral or enemy portal", false);
+
+        Button reset = new Button(this);
+        reset.setText("Reset to " + CooldownTime.format(Prefs.DEFAULT_OWN_COOLDOWN_SECS) + " and "
+                + CooldownTime.format(Prefs.DEFAULT_OTHER_COOLDOWN_SECS));
+        reset.setOnClickListener(v -> {
+            ownInput.setText(CooldownTime.format(Prefs.DEFAULT_OWN_COOLDOWN_SECS));
+            otherInput.setText(CooldownTime.format(Prefs.DEFAULT_OTHER_COOLDOWN_SECS));
+        });
+        col.addView(reset);
+    }
+
+    private EditText baseInput(LinearLayout col, String name, boolean own) {
+        col.addView(label(name));
+        EditText input = new EditText(this);
+        // Digits and a colon.
+        input.setInputType(InputType.TYPE_CLASS_DATETIME | InputType.TYPE_DATETIME_VARIATION_TIME);
+        input.setContentDescription(name + ", cooldown without heat sinks");
+        input.setSelectAllOnFocus(true);
+        input.setText(CooldownTime.format(own ? ownSecs : otherSecs));
+        col.addView(input, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        TextView meaning = new TextView(this);
+        meaning.setText(meaning(own ? ownSecs : otherSecs));
+        col.addView(meaning);
+        input.addTextChangedListener(new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {}
+
+            @Override
+            public void afterTextChanged(Editable s) {
+                int secs = CooldownTime.parse(s.toString(), Prefs.MAX_COOLDOWN_SECS);
+                meaning.setText(meaning(secs));
+                // While the text isn't a time, the saved one stays in use.
+                if (secs == CooldownTime.INVALID) secs = Prefs.baseCooldown(prefs, own);
+                if (secs == (own ? ownSecs : otherSecs)) return;
+                if (own) ownSecs = secs; else otherSecs = secs;
+                showPortalTimes();
+                if (own == Timers.friendly(prefs, id)) modsChanged();
+            }
+        });
+        return input;
+    }
+
+    /** How a typed time is understood, e.g. "= 5 min 0 s (300 seconds)". */
+    private static String meaning(int secs) {
+        return secs == CooldownTime.INVALID
+                ? "Type a time like 5:00 or 300, up to " + CooldownTime.format(Prefs.MAX_COOLDOWN_SECS)
+                : "= " + secs / 60 + " min " + secs % 60 + " s (" + secs + " seconds)";
+    }
+
+    private void showPortalTimes() {
+        ownPortal.setText("Portal of own faction (" + CooldownTime.format(ownSecs) + ")");
+        otherPortal.setText("Portal neutral or enemy faction (" + CooldownTime.format(otherSecs) + ")");
+    }
+
+    /** Points out a field that doesn't hold a time. */
+    private boolean checkBaseInputs() {
+        for (EditText input : new EditText[] {ownInput, otherInput}) {
+            if (CooldownTime.parse(input.getText().toString(), Prefs.MAX_COOLDOWN_SECS) != CooldownTime.INVALID) continue;
+            input.requestFocus();
+            Toast.makeText(this, meaning(CooldownTime.INVALID), Toast.LENGTH_LONG).show();
+            return false;
+        }
+        return true;
+    }
+
+    private int baseSecs() {
+        return Timers.friendly(prefs, id) ? ownSecs : otherSecs;
     }
 
     /**
@@ -246,11 +338,12 @@ public class ModsActivity extends Activity {
     /** What the portal and mods work out to: seconds of cooldown, or hacks. */
     private int calculated() {
         int[] mods = Timers.mods(prefs, id);
-        return heatsink ? Prefs.heatsinkCooldown(mods, Timers.friendly(prefs, id)) : Prefs.portalHacks(mods);
+        return heatsink ? Prefs.heatsinkCooldown(mods, baseSecs()) : Prefs.portalHacks(mods);
     }
 
-    /** Saves a typed value. */
+    /** Saves the typed values. */
     private void saveValue() {
+        if (heatsink) Timers.setBaseCooldowns(prefs, ownSecs, otherSecs, id);
         int value;
         try {
             value = Integer.parseInt(valueInput.getText().toString().trim());
@@ -305,9 +398,8 @@ public class ModsActivity extends Activity {
     private String heatsinkBreakdown(int[] mods) {
         int[] sorted = mods.clone();
         Arrays.sort(sorted);
-        boolean friendly = Timers.friendly(prefs, id);
-        StringBuilder sb = new StringBuilder()
-                .append(friendly ? Prefs.FRIENDLY_COOLDOWN_SECS : Prefs.DEFAULT_COOLDOWN_SECS).append(" s");
+        int base = baseSecs();
+        StringBuilder sb = new StringBuilder().append(base).append(" s");
         boolean first = true;
         for (int i = sorted.length - 1; i >= 0; i--) {
             int m = sorted[i];
@@ -318,7 +410,7 @@ public class ModsActivity extends Activity {
             if (!first) sb.append(" (half)");
             first = false;
         }
-        return sb.append(" = ").append(Prefs.heatsinkCooldown(mods, friendly)).append(" s").toString();
+        return sb.append(" = ").append(Prefs.heatsinkCooldown(mods, base)).append(" s").toString();
     }
 
     /** "Very rare heat sink" → "very rare". */

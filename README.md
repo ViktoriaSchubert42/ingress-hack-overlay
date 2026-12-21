@@ -94,10 +94,12 @@ A portal starts with **4 hacks**. The rarest multi-hack adds its full bonus, and
 
 ### Hacking Speed Timer (heat sinks)
 
-First choose the portal type:
+First choose the portal type. These are the usual cooldowns without heat sinks:
 
-- **Portal of your own faction:** 180 seconds
-- **Neutral or enemy portal:** 300 seconds
+- **Portal of your own faction:** 3:00 (180 seconds)
+- **Neutral or enemy portal:** 5:00 (300 seconds)
+
+Ingress sometimes changes these times for a while. You can set each one under **Hacking cooldown without heat sinks**, as minutes and seconds (`5:00`) or only seconds (`300`), up to 60:00. They apply to all Hacking Speed Timers, except those with a cooldown typed in by hand. A button puts the usual times back.
 
 | Mod | Cooldown decrease |
 |---|---|
@@ -225,6 +227,7 @@ app/src/main/
 │   ├── OverlayService.java    Draws the buttons, runs timers, notifications, Ingress detection
 │   ├── Timers.java            Timer list model: add, remove, names, icons, saved values
 │   ├── Prefs.java             Settings, mod tables and the hack/cooldown formulas
+│   ├── CooldownTime.java      Reads and writes times like 5:00 or 300
 │   ├── TimerReceiver.java     Exact alarms, startup and alarm-permission changes
 │   ├── HideTileService.java   Quick Settings tile to hide/show the buttons
 │   └── HexDrawable.java       Hexagon button background with border
