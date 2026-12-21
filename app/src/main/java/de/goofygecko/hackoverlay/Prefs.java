@@ -38,6 +38,12 @@ final class Prefs {
     static final String OTHER_COOLDOWN = "base_cooldown_other";
     static final int DEFAULT_OWN_COOLDOWN_SECS = 180;
     static final int DEFAULT_OTHER_COOLDOWN_SECS = 300;
+
+    /** How long a burned-out portal rests, in minutes; applies to every Portal Burnout Refresh. */
+    static final String BURNOUT_MINS = "burnout_mins";
+    static final int DEFAULT_BURNOUT_MINS = 4 * 60;
+    static final int MAX_BURNOUT_MINS = 24 * 60;
+
     static final int DEFAULT_COUNTDOWN_START = 4;
     static final int MAX_COOLDOWN_SECS = 3600;
     static final int MAX_COUNTDOWN = 50;
@@ -96,6 +102,10 @@ final class Prefs {
             sum += bonus;
         }
         return BASE_HACKS + best + (sum - best) / 2;
+    }
+
+    static int burnoutMins(SharedPreferences p) {
+        return clamp(p.getInt(BURNOUT_MINS, DEFAULT_BURNOUT_MINS), 1, MAX_BURNOUT_MINS);
     }
 
     /** Cooldown in seconds without heat sinks, on a portal of the own faction or on any other. */

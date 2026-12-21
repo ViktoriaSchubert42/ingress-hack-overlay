@@ -44,6 +44,12 @@
             android:parentActivityName=".MainActivity" />
 
         <activity
+            android:name=".BurnoutActivity"
+            android:exported="false"
+            android:label="Portal burnout"
+            android:parentActivityName=".MainActivity" />
+
+        <activity
             android:name=".ModsActivity"
             android:exported="false"
             android:label="Portal mods"

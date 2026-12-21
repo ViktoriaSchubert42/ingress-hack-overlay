@@ -124,7 +124,8 @@ public class MainActivity extends Activity {
 
         col.addView(paragraph("Add the timers and counters you want below. Each one is its own button:"));
         col.addView(buttonHelp(Timers.BURNOUT,
-                "Tap to start 4:00 (hours:minutes). Long-press to reset to 4:00, tap again to start."));
+                "Tap to start the burnout time (hours:minutes), 4:00 unless you change it in the setup. "
+                        + "Long-press to reset, tap again to start."));
         col.addView(buttonHelp(Timers.HEATSINK,
                 "Tap to start, long-press to reset to the full time, tap again to start. Vibrates when ready. "
                         + "Set the portal's faction and heat sinks in its setup."));
@@ -397,12 +398,10 @@ public class MainActivity extends Activity {
             name.setPadding(dp(12), 0, dp(8), 0);
             row.addView(name, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
 
-            if (!Timers.BURNOUT.equals(t.type)) {
-                Button setup = new Button(this);
-                setup.setText("Setup");
-                setup.setOnClickListener(v -> setUp(list, t));
-                row.addView(setup);
-            }
+            Button setup = new Button(this);
+            setup.setText("Setup");
+            setup.setOnClickListener(v -> setUp(list, t));
+            row.addView(setup);
             Button remove = new Button(this);
             remove.setText("✕");
             String numbered = (i + 1) + " · " + Timers.name(t.type);
@@ -450,7 +449,7 @@ public class MainActivity extends Activity {
 
     private String summary(Timers.Timer t) {
         switch (t.type) {
-            case Timers.BURNOUT: return "4 hours";
+            case Timers.BURNOUT: return CooldownTime.format(Prefs.burnoutMins(prefs)) + " hours";
             case Timers.HEATSINK: return Timers.heatsinkSecs(prefs, t.id) + " seconds · "
                     + (Timers.friendly(prefs, t.id) ? "own faction portal" : "neutral or enemy portal");
             case Timers.MULTIHACK: return Timers.countdownStart(prefs, t.id) + " hacks";
@@ -486,7 +485,7 @@ public class MainActivity extends Activity {
                 Timers.Timer added = Timers.add(prefs, type);
                 showTimers();
                 dialog.dismiss();
-                // A new timer with settings opens them straight away.
+                // A new timer opens its settings straight away.
                 setUp(Timers.load(prefs), added);
             });
             options.addView(row);
@@ -496,6 +495,10 @@ public class MainActivity extends Activity {
 
     private void setUp(List<Timers.Timer> list, Timers.Timer t) {
         switch (t.type) {
+            case Timers.BURNOUT:
+                startActivity(new Intent(this, BurnoutActivity.class)
+                        .putExtra(BurnoutActivity.EXTRA_LABEL, Timers.label(list, t)));
+                break;
             case Timers.MULTIHACK:
             case Timers.HEATSINK:
                 startActivity(new Intent(this, ModsActivity.class)

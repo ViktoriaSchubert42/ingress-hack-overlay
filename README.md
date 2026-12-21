@@ -18,6 +18,7 @@ Hack Timer Overlay for Ingress is a small Android app that draws hexagonal butto
 - [Features](#features)
 - [The buttons](#the-buttons)
 - [Button states and gestures](#button-states-and-gestures)
+- [Burnout time](#burnout-time)
 - [Portal mod calculations](#portal-mod-calculations)
 - [Settings](#settings)
 - [Permissions](#permissions)
@@ -43,7 +44,7 @@ Hack Timer Overlay for Ingress is a small Android app that draws hexagonal butto
 
 | | Timer / counter | What it tracks | Default |
 |---|---|---|---|
-| <img src="symbols/fire_green2.png" width="40"> | **Portal Burnout Refresh** | A portal burns out after too many hacks and has to rest for 4 hours. | 4:00 h |
+| <img src="symbols/fire_green2.png" width="40"> | **Portal Burnout Refresh** | A portal burns out after too many hacks and has to rest, usually for 4 hours. | 4:00 h |
 | <img src="symbols/shiny_hs_green.png" width="40"> | **Hacking Speed Timer** | The wait before you can hack the same portal again. Heat sinks make it shorter. | 5:00 min |
 | <img src="symbols/simple_mh_green.png" width="40"> | **Remaining Hacks Countdown** | How many hacks a portal has left before it burns out. Multi-hacks raise the number. | 4 hacks |
 | <img src="symbols/drone_green_final2.png" width="40"> | **Drone Timer Cooldown** | The wait before your drone can make a long jump again. | 60 min |
@@ -75,6 +76,10 @@ Usually a Hacking Speed Timer and a Remaining Hacks Countdown are about the same
 - **Long-press** still resets only the button you press.
 - In the overlay, linked buttons sit next to each other and show the same small pair number (1, 2, …) at the bottom.
 - Each timer and counter belongs to at most one pair. Unlinked ones work on their own as before.
+
+## Burnout time
+
+A burned-out portal usually rests for **4 hours**, and that is the default. Ingress sometimes changes this, so you can set another time: tap **Setup** next to a Portal Burnout Refresh and type hours and minutes (`4:30`) or only hours (`4`), up to 24:00. The time applies to all Portal Burnout Refresh buttons, and a button puts it back to 4:00. A timer that is already running keeps its old time.
 
 ## Portal mod calculations
 
@@ -223,11 +228,12 @@ app/src/main/
 ├── java/de/goofygecko/hackoverlay/
 │   ├── MainActivity.java      Settings page: faction, help, timer list, look, start/stop
 │   ├── ModsActivity.java      Portal mod page for multi-hacks and heat sinks
+│   ├── BurnoutActivity.java   Burnout time page
 │   ├── AboutActivity.java     About page
 │   ├── OverlayService.java    Draws the buttons, runs timers, notifications, Ingress detection
 │   ├── Timers.java            Timer list model: add, remove, names, icons, saved values
 │   ├── Prefs.java             Settings, mod tables and the hack/cooldown formulas
-│   ├── CooldownTime.java      Reads and writes times like 5:00 or 300
+│   ├── CooldownTime.java      Reads and writes times like 5:00, 300 or 4:30
 │   ├── TimerReceiver.java     Exact alarms, startup and alarm-permission changes
 │   ├── HideTileService.java   Quick Settings tile to hide/show the buttons
 │   └── HexDrawable.java       Hexagon button background with border

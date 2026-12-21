@@ -18,8 +18,8 @@ android {
         applicationId = "de.goofygecko.hackoverlay"
         minSdk = 26
         targetSdk = 36
-        versionCode = 46
-        versionName = "1.45"
+        versionCode = 47
+        versionName = "1.46"
     }
 
     signingConfigs {

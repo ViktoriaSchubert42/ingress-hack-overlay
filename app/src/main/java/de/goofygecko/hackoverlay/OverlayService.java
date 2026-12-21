@@ -60,7 +60,6 @@ public class OverlayService extends Service implements SharedPreferences.OnShare
 
     private static final String ALERTED = "_alerted";  // suffix: end time that has already alerted
 
-    private static final long BURNOUT_MS = 4L * 60 * 60 * 1000;
     private static final long LONG_PRESS_MS = 600;
     private static final long TICK_MS = 250;
     private static final long FOREGROUND_POLL_MS = 1000;
@@ -242,7 +241,7 @@ public class OverlayService extends Service implements SharedPreferences.OnShare
     /** Full run time of a timer (not used for multihack counters). */
     private long duration(Timers.Timer t) {
         switch (t.type) {
-            case Timers.BURNOUT: return BURNOUT_MS;
+            case Timers.BURNOUT: return Prefs.burnoutMins(prefs) * 60_000L;
             case Timers.HEATSINK: return Timers.heatsinkSecs(prefs, t.id) * 1000L;
             default: return Timers.droneMins(prefs, t.id) * 60_000L;
         }
