@@ -25,6 +25,14 @@ final class CooldownTime {
         return parse(text, 60, max);
     }
 
+    /** A whole number of percent from 0 to max, or INVALID. */
+    static int parsePercent(String text, int max) {
+        String s = text.trim();
+        if (!NUMBER.matcher(s).matches()) return INVALID;
+        int value = Integer.parseInt(s);
+        return value <= max ? value : INVALID;
+    }
+
     /** A number without a colon counts in units of plainUnit, e.g. 60 when it stands for hours. */
     private static int parse(String text, int plainUnit, int max) {
         String s = text.trim();

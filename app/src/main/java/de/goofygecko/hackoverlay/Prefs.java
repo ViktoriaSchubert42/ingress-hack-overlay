@@ -31,11 +31,16 @@ final class Prefs {
 
     /**
      * The game's cooldown between two hacks without heat sinks, on a portal of the player's own
-     * faction and on any other. Ingress changes these at times, so the user can set them; they
-     * apply to every Hacking Speed Timer.
+     * faction and on any other. Ingress changes these at times, so the user can set each one,
+     * either as a time or as a reduction of the default in percent. Only one of the two is ever
+     * stored. They apply to every Hacking Speed Timer.
      */
     static final String OWN_COOLDOWN = "base_cooldown_own";
     static final String OTHER_COOLDOWN = "base_cooldown_other";
+    static final String OWN_REDUCTION = "base_reduction_own";
+    static final String OTHER_REDUCTION = "base_reduction_other";
+    static final int NO_REDUCTION = -1;
+    static final int MAX_REDUCTION = 99;
     static final int DEFAULT_OWN_COOLDOWN_SECS = 180;
     static final int DEFAULT_OTHER_COOLDOWN_SECS = 300;
 
@@ -110,8 +115,34 @@ final class Prefs {
 
     /** Cooldown in seconds without heat sinks, on a portal of the own faction or on any other. */
     static int baseCooldown(SharedPreferences p, boolean own) {
-        return clamp(own ? p.getInt(OWN_COOLDOWN, DEFAULT_OWN_COOLDOWN_SECS)
-                : p.getInt(OTHER_COOLDOWN, DEFAULT_OTHER_COOLDOWN_SECS), 1, MAX_COOLDOWN_SECS);
+        int pct = reduction(p, own);
+        if (pct != NO_REDUCTION) return reducedCooldown(own, pct);
+        return clamp(p.getInt(own ? OWN_COOLDOWN : OTHER_COOLDOWN, defaultCooldown(own)), 1, MAX_COOLDOWN_SECS);
+    }
+
+    /** The reduction in percent, or NO_REDUCTION if a time is set instead. */
+    static int reduction(SharedPreferences p, boolean own) {
+        return clamp(p.getInt(own ? OWN_REDUCTION : OTHER_REDUCTION, NO_REDUCTION), NO_REDUCTION, MAX_REDUCTION);
+    }
+
+    static int defaultCooldown(boolean own) {
+        return own ? DEFAULT_OWN_COOLDOWN_SECS : DEFAULT_OTHER_COOLDOWN_SECS;
+    }
+
+    /** The default cooldown minus pct percent, rounded to whole seconds (.5 rounds up). */
+    static int reducedCooldown(boolean own, int pct) {
+        return (defaultCooldown(own) * (100 - pct) + 50) / 100;
+    }
+
+    /** Stores a reduction, or the time if there is none, and removes the other one. */
+    static void putBaseCooldown(SharedPreferences.Editor e, boolean own, int secs, int pct) {
+        String timeKey = own ? OWN_COOLDOWN : OTHER_COOLDOWN;
+        String reductionKey = own ? OWN_REDUCTION : OTHER_REDUCTION;
+        if (pct == NO_REDUCTION) {
+            e.putInt(timeKey, secs).remove(reductionKey);
+        } else {
+            e.putInt(reductionKey, pct).remove(timeKey);
+        }
     }
 
     /**

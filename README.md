@@ -104,7 +104,12 @@ First choose the portal type. These are the usual cooldowns without heat sinks:
 - **Portal of your own faction:** 3:00 (180 seconds)
 - **Neutral or enemy portal:** 5:00 (300 seconds)
 
-Ingress sometimes changes these times for a while. You can set each one under **Hacking cooldown without heat sinks**, as minutes and seconds (`5:00`) or only seconds (`300`), up to 60:00. They apply to all Hacking Speed Timers, except those with a cooldown typed in by hand. A button puts the usual times back.
+Ingress sometimes changes these times for a while. You can set each one under **Hacking cooldown without heat sinks**, in one of two ways:
+
+- **Time:** minutes and seconds (`5:00`) or only seconds (`300`), up to 60:00.
+- **Reduction in %:** how much shorter the usual time is, from 0 to 99. For example, 50 % turns 5:00 into 2:30.
+
+Each kind of portal uses either a time or a reduction, never both, and the two can differ. Heat sinks shorten the resulting time further. The settings apply to all Hacking Speed Timers, except those with a cooldown typed in by hand. A button puts the usual times back.
 
 | Mod | Cooldown decrease |
 |---|---|

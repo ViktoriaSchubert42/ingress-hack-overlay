@@ -153,11 +153,13 @@ final class Timers {
     /**
      * Saves the game's cooldowns without heat sinks and brings the Hacking Speed Timers in line
      * with them. Timers with a cooldown typed in by hand keep it, and so does timer exceptId,
-     * whose setup page saves its own.
+     * whose setup page saves its own. The seconds already include a reduction (or NO_REDUCTION).
      */
-    static void setBaseCooldowns(SharedPreferences p, int ownSecs, int otherSecs, int exceptId) {
-        SharedPreferences.Editor e = p.edit()
-                .putInt(Prefs.OWN_COOLDOWN, ownSecs).putInt(Prefs.OTHER_COOLDOWN, otherSecs);
+    static void setBaseCooldowns(SharedPreferences p, int ownSecs, int ownPct, int otherSecs, int otherPct,
+                                 int exceptId) {
+        SharedPreferences.Editor e = p.edit();
+        Prefs.putBaseCooldown(e, true, ownSecs, ownPct);
+        Prefs.putBaseCooldown(e, false, otherSecs, otherPct);
         for (Timer t : load(p)) {
             if (!HEATSINK.equals(t.type) || t.id == exceptId) continue;
             int[] mods = mods(p, t.id);
