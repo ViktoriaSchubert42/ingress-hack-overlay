@@ -69,7 +69,7 @@ final class Prefs {
             Color.argb(225, 0x14, 0x26, 0x4A),
     };
 
-    static final String[] FACTION_NAMES = {"Enlightenment", "Resistance"};
+    static final String[] FACTION_NAMES = {"Enlightened", "Resistance"};
     static final int[] FACTION_COLORS = {Color.rgb(0x00, 0xD0, 0x00), Color.rgb(0x1E, 0x90, 0xFF)};
     static final int[] FACTION_LOGOS = {R.drawable.logo_enl, R.drawable.logo_res};
 
