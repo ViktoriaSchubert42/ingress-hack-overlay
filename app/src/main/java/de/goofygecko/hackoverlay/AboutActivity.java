@@ -13,8 +13,19 @@ import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
 
-/** About page: app picture, name, version and author on top, copyright notice at the bottom. */
+/**
+ * About page: app picture, name, version and author on top, then the legal notice (Impressum)
+ * required by German law, and the copyright notice at the bottom.
+ */
 public class AboutActivity extends Activity {
+    /** Provider information under § 5 DDG (Digitale-Dienste-Gesetz). */
+    static final String IMPRINT = "Angaben gemäß § 5 DDG\n\n"
+            + "Viktoria Schubert\n"
+            + "Neue Schlossstrasse 1\n"
+            + "69117 Heidelberg\n"
+            + "Deutschland\n\n"
+            + "E-Mail: goofygecko.dev@gmail.com\n"
+            + "Kontakt auch über: https://github.com/ViktoriaSchubert42/ingress-hack-overlay/issues";
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -41,6 +52,13 @@ public class AboutActivity extends Activity {
         source.setPadding(0, dp(12), 0, 0);
         Linkify.addLinks(source, Linkify.WEB_URLS);
         col.addView(source);
+
+        TextView imprintTitle = centered("Impressum (Legal notice)", 18);
+        imprintTitle.setPadding(0, dp(32), 0, 0);
+        col.addView(imprintTitle);
+        TextView imprint = centered(IMPRINT, 14);
+        Linkify.addLinks(imprint, Linkify.EMAIL_ADDRESSES | Linkify.WEB_URLS);
+        col.addView(imprint);
 
         // Empty space that pushes the notice to the bottom of the screen.
         col.addView(new View(this), new LinearLayout.LayoutParams(0, 0, 1));

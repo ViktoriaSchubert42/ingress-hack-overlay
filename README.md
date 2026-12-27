@@ -137,7 +137,7 @@ The settings page is the app's main screen. From top to bottom:
 4. **Timer list:** numbered timers with their icons, a **Setup** button for each, ✕ to remove one, and **+ Add timer**. A newly added timer opens its setup straight away, and linked pairs show "Linked with" and the other one's number.
 5. **Look:** button size, horizontal or vertical arrangement, and button color (black by default).
 6. **Permission status:** which permissions are allowed, with shortcuts for notifications and on-time alerts when they are missing.
-7. **About the app:** version, author and legal notice.
+7. **About the app · Impressum:** version, author, legal notice (Impressum) and copyright notice.
 
 ## Permissions
 
@@ -249,5 +249,21 @@ symbols/                       Source artwork (PNG and GIMP .xcf)
 ## Legal
 
 Copyright Viktoria Schubert. All rights reserved. See also the [privacy policy](PRIVACY.md).
+
+The app contains no third-party code or libraries, so there are no other licenses to name.
+
+### Impressum (Legal notice)
+
+Angaben gemäß § 5 DDG:
+
+Viktoria Schubert\
+Neue Schlossstrasse 1\
+69117 Heidelberg\
+Deutschland
+
+E-Mail: goofygecko.dev@gmail.com\
+Kontakt auch über [GitHub Issues](../../issues).
+
+The same notice is on the app's About page and at https://viktoriaschubert42.github.io/ingress-hack-overlay/impressum.html.
 
 "Ingress" and the Enlightened and the Resistance logos are the property of Google Inc. This application and GoofyGecko are NOT affiliated in any way with Google Inc, Niantic Labs or Ingress Project.

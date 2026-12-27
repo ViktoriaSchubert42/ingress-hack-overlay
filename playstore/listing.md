@@ -124,6 +124,9 @@ Open Source: https://github.com/ViktoriaSchubert42/ingress-hack-overlay
 | App or game | App |
 | Category | Tools |
 | Free or paid | Free |
+| Developer email | goofygecko.dev@gmail.com |
+| Website | https://viktoriaschubert42.github.io/ingress-hack-overlay/impressum.html |
+| Developer address | Viktoria Schubert, Neue Schlossstrasse 1, 69117 Heidelberg, Germany |
 | Privacy policy URL | https://viktoriaschubert42.github.io/ingress-hack-overlay/privacy.html |
 | App access | All functionality is available without special access |
 | Ads | No, the app does not contain ads |

@@ -243,7 +243,7 @@ public class MainActivity extends Activity {
         col.addView(battery);
 
         Button about = new Button(this);
-        about.setText("About the app");
+        about.setText("About the app · Impressum");
         about.setTextSize(TypedValue.COMPLEX_UNIT_SP, 18);
         about.setOnClickListener(v -> startActivity(new Intent(this, AboutActivity.class)));
         LinearLayout.LayoutParams aboutLp = new LinearLayout.LayoutParams(

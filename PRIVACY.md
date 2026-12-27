@@ -3,7 +3,17 @@
 **Hack Timer Overlay for Ingress**
 by GoofyGecko (Viktoria Schubert)
 
-Last updated: November 16, 2026
+Last updated: December 27, 2026
+
+## Who is responsible
+
+Viktoria Schubert\
+Neue Schlossstrasse 1\
+69117 Heidelberg\
+Germany\
+Email: goofygecko.dev@gmail.com
+
+See also the [legal notice (Impressum)](https://viktoriaschubert42.github.io/ingress-hack-overlay/impressum.html).
 
 ## Summary
 
@@ -44,7 +54,7 @@ If this policy changes, the new version will be published at this address with a
 
 ## Contact
 
-Questions about this policy: open an issue at
+Questions about this policy: email goofygecko.dev@gmail.com, or open an issue at
 https://github.com/ViktoriaSchubert42/ingress-hack-overlay/issues
 
 ---
